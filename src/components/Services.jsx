@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { TiltCard } from './ui/Interactive3D';
 
 const services = [
   {
@@ -40,19 +41,29 @@ export default function Services() {
 
   return (
     <section className="services" id="services1">
-      <h2 className="heading">Services</h2>
+      <div className="section-header-block">
+        <div className="section-kicker">
+          <span>SEC_04 // SYSTEMS</span>
+        </div>
+        <h2 className="heading">Services</h2>
+      </div>
       <div className="service-container">
         {services.map(({ icon, title, desc }, i) => (
           <div
             key={title}
-            className="service-box"
+            className="service-box-wrap"
             ref={el => (boxRefs.current[i] = el)}
           >
-            <div className="service-info">
-              <i className={icon} />
-              <h4>{title}</h4>
-              <p>{desc}</p>
-            </div>
+            <TiltCard className="service-box glass-panel-3d" maxTilt={9}>
+              <div className="service-info">
+                <span className="service-index">0{i + 1}</span>
+                <div className="service-icon-3d">
+                  <i className={icon} />
+                </div>
+                <h4>{title}</h4>
+                <p>{desc}</p>
+              </div>
+            </TiltCard>
           </div>
         ))}
       </div>
