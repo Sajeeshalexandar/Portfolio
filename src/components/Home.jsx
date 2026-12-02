@@ -178,11 +178,9 @@ export default function Home() {
           <div className="portrait-holo-aura" aria-hidden="true" />
           <div className="img-ring-outer" aria-hidden="true" />
           <div className="img-ring" aria-hidden="true" />
-          <div className="portrait-glass-frame" aria-hidden="true" />
           <div className="portrait-image-mask">
-            <img className="h-img" src="/hero-blue-halo.png" alt="Portrait of Sajeesh Alexandar" />
+            <img className="h-img" src="/sajeesh-about-hd.webp" alt="Portrait of Sajeesh Alexandar" />
           </div>
-          <div className="portrait-rim-light" aria-hidden="true" />
 
           {floatingTechOrbs.map(({ icon, label, posClass }) => (
             <div key={label} className={`portrait-tech-orb ${posClass}`} title={label} aria-hidden="true">
