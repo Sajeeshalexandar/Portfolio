@@ -1,27 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { TiltCard } from './ui/Interactive3D';
 import { sceneState } from './three/sceneState';
-
-const technicalSkills = [
-  { icon: 'fa-brands fa-html5',     label: 'HTML5'      },
-  { icon: 'fa-brands fa-css3-alt',  label: 'CSS3'       },
-  { icon: 'fa-brands fa-js',        label: 'JavaScript' },
-  { icon: 'fa-brands fa-react',     label: 'React'      },
-  { icon: 'fa-brands fa-bootstrap', label: 'Bootstrap'  },
-  { icon: 'fa-solid fa-code',       label: 'jQuery'     },
-  { icon: 'fa-brands fa-python',    label: 'Python'     },
-  { icon: 'fa-solid fa-database',   label: 'SQL'        },
-  { icon: 'fa-brands fa-git-alt',   label: 'Git'        },
-  { icon: 'fa-brands fa-github',    label: 'GitHub'     },
-  { icon: 'fa-solid fa-server',     label: 'Django'     },
-];
-
-const languages = [
-  { name: 'English',   display: '90%',  width: '90%'  },
-  { name: 'Malayalam', display: '100%', width: '100%' },
-  { name: 'Tamil',     display: '78%',  width: '75%'  },
-  { name: 'Hindi',     display: '70%',  width: '60%'  },
-];
+import { languages, technicalSkills } from '../data/portfolioKnowledge';
 
 export default function Skills() {
   const langBoxRef = useRef(null);

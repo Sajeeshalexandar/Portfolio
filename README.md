@@ -8,6 +8,7 @@ Personal portfolio website showcasing web development projects, skills, and inte
 - **Interactive Projects**: Showcases various web apps and games.
 - **Resume Showcase**: View the embedded PDF resume, download it, and browse a concise profile snapshot.
 - **WhatsApp Contact Widget**: Provides an accessible contact preview and opens a prefilled WhatsApp conversation.
+- **Zee AI Portfolio Companion**: Answers portfolio questions using verified site content, guides visitors through a project brief, and offers direct navigation/contact actions.
 - **Automated Email Contact Service**:
   - Direct message forwarding to `sajeeshalexander@gmail.com`.
   - Instant branded thank-you / confirmation email sent to the visitor.
@@ -28,6 +29,8 @@ Personal portfolio website showcasing web development projects, skills, and inte
    PORT=5000
    EMAIL_USER=sajeeshalexander@gmail.com
    EMAIL_PASS=<your-gmail-app-password>
+   OPENAI_API_KEY=<your-openai-api-key>
+   PORTFOLIO_AI_MODEL=gpt-4o-mini
    ```
 
 3. **Start the local server**:
@@ -35,6 +38,8 @@ Personal portfolio website showcasing web development projects, skills, and inte
    npm run dev
    ```
    Open [http://localhost:5000](http://localhost:5000) in your browser. The contact form will submit to `/api/contact`, send you the message, and send an automated thank-you note to the visitor.
+
+   The portfolio assistant uses the server-only `OPENAI_API_KEY` through `/api/assistant`. Do not prefix it with `VITE_` or put it in React code. Visitors are informed that questions are processed by OpenAI; this site keeps chat history only in page memory.
 
 ---
 
@@ -46,6 +51,8 @@ Personal portfolio website showcasing web development projects, skills, and inte
 3. In **Environment Variables**, add:
    - `EMAIL_USER`: `sajeeshalexander@gmail.com`
    - `EMAIL_PASS`: your Gmail app password
+   - `OPENAI_API_KEY`: your OpenAI API key (server-side only)
+   - `PORTFOLIO_AI_MODEL`: optional; defaults to `gpt-4o-mini`
 4. Click **Deploy**. Vercel will host both your portfolio and the serverless email API (`api/contact.js`) seamlessly!
 
 ### Option 2: Render.com / Railway (Deploy Backend with GitHub Pages)

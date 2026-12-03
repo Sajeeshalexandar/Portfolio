@@ -1,23 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { TiltCard } from './ui/Interactive3D';
-
-const services = [
-  {
-    icon: 'fa-brands fa-figma',
-    title: 'UI & UX',
-    desc: 'I design clean, intuitive, and user-centered interfaces that enhance usability and deliver engaging digital experiences. Every design is crafted to balance aesthetics with functionality.',
-  },
-  {
-    icon: 'fa-solid fa-code',
-    title: 'Frontend',
-    desc: 'I build modern, responsive, and user-friendly web interfaces using the latest technologies. My focus is on creating fast, accessible, and visually engaging experiences that work seamlessly across all devices.',
-  },
-  {
-    icon: 'fa-solid fa-database',
-    title: 'Backend',
-    desc: 'I develop secure, scalable, and high-performance backend solutions with robust APIs, efficient databases, and reliable server-side architecture to power modern web applications.',
-  },
-];
+import { services } from '../data/portfolioKnowledge';
 
 export default function Services() {
   const boxRefs = useRef([]);

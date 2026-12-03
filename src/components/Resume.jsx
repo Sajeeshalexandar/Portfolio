@@ -1,21 +1,7 @@
 import { MagneticWrap } from './ui/Interactive3D';
+import { resumeFacts } from '../data/portfolioKnowledge';
 
 const resumeUrl = '/Sajeesh_Alexandar_Resume.pdf';
-
-const skills = [
-  'Python',
-  'Django REST Framework',
-  'React',
-  'JavaScript',
-  'SQLite',
-  'REST APIs',
-  'IoT',
-];
-
-const credentials = [
-  'IBM SkillsBuild certification',
-  'UiPath Academy certification',
-];
 
 export default function Resume() {
   return (
@@ -67,34 +53,32 @@ export default function Resume() {
           <div className="resume__stats" aria-label="Education highlights">
             <div className="resume__stat">
               <span>DEGREE</span>
-              <strong>B.E. CSE</strong>
-              <small>2022–2026</small>
+              <strong>{resumeFacts.degree}</strong>
+              <small>{resumeFacts.period}</small>
             </div>
             <div className="resume__stat">
               <span>CGPA</span>
-              <strong>8.55</strong>
-              <small>Narayanaguru College of Engineering</small>
+              <strong>{resumeFacts.cgpa}</strong>
+              <small>{resumeFacts.institution}</small>
             </div>
           </div>
 
           <div className="resume__detail">
             <h4>Recognition</h4>
-            <p>
-              First place in national-level coding and debugging competitions, 2025.
-            </p>
+            <p>{resumeFacts.recognition}</p>
           </div>
 
           <div className="resume__detail">
             <h4>Core toolkit</h4>
             <ul className="resume__skills" aria-label="Technical skills">
-              {skills.map((skill) => <li key={skill}>{skill}</li>)}
+              {resumeFacts.skills.map((skill) => <li key={skill}>{skill}</li>)}
             </ul>
           </div>
 
           <div className="resume__detail">
             <h4>Certifications</h4>
             <ul className="resume__credentials">
-              {credentials.map((credential) => <li key={credential}>{credential}</li>)}
+              {resumeFacts.credentials.map((credential) => <li key={credential}>{credential}</li>)}
             </ul>
           </div>
         </article>

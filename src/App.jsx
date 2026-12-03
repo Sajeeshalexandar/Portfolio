@@ -11,6 +11,7 @@ import Footer from './components/Footer';
 import CustomCursor from './components/ui/CustomCursor';
 import ArcticHud from './components/ui/ArcticHud';
 import WhatsAppWidget from './components/WhatsAppWidget';
+import AssistantLauncher from './components/PortfolioAssistant/AssistantLauncher';
 import { useDeviceCapabilities } from './hooks/useDeviceCapabilities';
 import { useSmoothScroll } from './hooks/useSmoothScroll';
 
@@ -47,6 +48,7 @@ export default function App() {
       </main>
       <Footer />
       <WhatsAppWidget />
+      <AssistantLauncher />
     </div>
   );
 }

@@ -1,0 +1,484 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import AssistantAvatar from './AssistantAvatar';
+import { getPortfolioAssistantReply } from '../../services/portfolioAssistantService';
+import { portfolioKnowledge } from '../../data/portfolioKnowledge';
+
+const initialQuestions = [
+  'Who is Sajeesh?',
+  'What are his technical skills?',
+  'Show me his projects.',
+  'What services does he offer?',
+  'Explain a project.',
+  'How can I contact him?',
+  'Show me his resume.',
+];
+
+const inquiryPrompts = [
+  'What are you looking to build: a business website, online shop, portfolio, or web application?',
+  'What is the main goal you want the project to achieve?',
+  'What key features would you like it to include?',
+  'Do you already have a design, and will the project need a backend or database?',
+  'Do you have a target launch date or any other details to include?',
+];
+
+let nextMessageId = 0;
+const createId = () => `zee-message-${Date.now()}-${nextMessageId++}`;
+
+const firstGreeting = {
+  id: 'zee-greeting',
+  role: 'assistant',
+  content: "Hey there! 👋 I'm Zee, Sajeesh's little AI companion.\n\nI can help you explore his projects, understand his skills, discover the services he offers, or get in touch with him.\n\nWhat would you like to know?",
+  showInitialQuestions: true,
+};
+
+function getProjectFromQuestion(question) {
+  const normalized = question.toLowerCase();
+  return portfolioKnowledge.projects.find((project) => {
+    const title = project.name.toLowerCase();
+    const titleWords = title.split(/[^a-z0-9]+/).filter((word) => word.length > 3);
+    return normalized.includes(title) || titleWords.some((word) => normalized.includes(word));
+  });
+}
+
+function getActionsForQuestion(question) {
+  const normalized = question.toLowerCase();
+  const project = getProjectFromQuestion(question);
+  if (project) {
+    return [
+      { label: 'Explore Projects', href: '#projects1', internal: true },
+      ...project.links.map(({ label, href }) => ({ label: label === 'GitHub' ? 'View GitHub' : label, href })),
+    ];
+  }
+
+  if (/contact|hire|reach|whatsapp|email|connect/.test(normalized)) {
+    const { contact } = portfolioKnowledge;
+    return [
+      { label: 'Chat on WhatsApp', href: contact.whatsapp },
+      { label: 'Send Email', href: `mailto:${contact.email}` },
+      { label: 'LinkedIn', href: contact.linkedIn },
+      { label: 'GitHub', href: contact.github },
+      { label: 'Instagram', href: contact.instagram },
+    ];
+  }
+
+  if (/resume|cv|education|degree|certification|experience/.test(normalized)) {
+    return [{ label: 'View Resume', href: portfolioKnowledge.contact.resume }];
+  }
+
+  if (/project|demo|repository|github/.test(normalized)) {
+    return [{ label: 'Explore Projects', href: '#projects1', internal: true }];
+  }
+
+  if (/skill|technology|technologies|stack|framework|backend|frontend/.test(normalized)) {
+    return [{ label: 'Explore Skills', href: '#skills', internal: true }];
+  }
+
+  if (/service|offer|website|web app|business/.test(normalized)) {
+    return [
+      { label: 'Explore Services', href: '#services1', internal: true },
+      { label: 'Discuss a Project', action: 'inquiry' },
+    ];
+  }
+
+  if (/about|who is|where|location/.test(normalized)) {
+    return [{ label: 'About Sajeesh', href: '#about1', internal: true }];
+  }
+
+  return [];
+}
+
+function getSuggestions(question) {
+  const normalized = question.toLowerCase();
+
+  if (/project|demo|repository|github/.test(normalized)) {
+    return ['What services can he provide?', 'What technologies does he use?', 'Discuss a project'];
+  }
+  if (/skill|technology|technologies|stack|framework|backend|frontend/.test(normalized)) {
+    return ['Show me his projects.', 'What services does he offer?', 'Show me his resume.'];
+  }
+  if (/service|offer|website|web app|business/.test(normalized)) {
+    return ['Discuss a project', 'Show me his projects.', 'How can I contact him?'];
+  }
+  if (/contact|hire|reach|whatsapp|email|connect/.test(normalized)) {
+    return ['Show me his resume.', 'Show me his projects.', 'What services does he offer?'];
+  }
+  if (/resume|cv|education|degree|certification|experience/.test(normalized)) {
+    return ['What are his technical skills?', 'Show me his projects.', 'How can I contact him?'];
+  }
+  return ['Show me his projects.', 'What services does he offer?', 'How can I contact him?'];
+}
+
+function getInquirySummary(answers) {
+  const labels = ['Project type', 'Main goal', 'Requested features', 'Design and backend needs', 'Timeline and notes'];
+  return [
+    'Here is the project brief you shared:',
+    ...answers.map((answer, index) => `${labels[index]}: ${answer}`),
+    '',
+    'Would you like to send this inquiry to Sajeesh?',
+  ].join('\n');
+}
+
+function createInquiryMessage(answers) {
+  const labels = ['Project type', 'Main goal', 'Requested features', 'Design and backend needs', 'Timeline and notes'];
+  return [
+    'Hello Sajeesh! I would like to discuss a project.',
+    ...answers.map((answer, index) => `${labels[index]}: ${answer}`),
+  ].join('\n');
+}
+
+function MessageActions({ actions, onAction, onClose }) {
+  if (!actions?.length) return null;
+
+  return (
+    <div className="zee-chat__actions">
+      {actions.map((action) => (
+        action.action === 'inquiry' ? (
+          <button key={action.label} type="button" onClick={onAction}>
+            {action.label}
+          </button>
+        ) : (
+          <a
+            key={`${action.label}-${action.href}`}
+            href={action.href}
+            target={action.internal || action.href.startsWith('mailto:') ? undefined : '_blank'}
+            rel={action.internal || action.href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
+            onClick={action.internal ? onClose : undefined}
+          >
+            {action.label}
+            {!action.internal && !action.href.startsWith('mailto:') && (
+              <i className="fa-solid fa-arrow-up-right-from-square" aria-hidden="true" />
+            )}
+          </a>
+        )
+      ))}
+    </div>
+  );
+}
+
+function MessageSuggestions({ suggestions, onQuestion }) {
+  if (!suggestions?.length) return null;
+
+  return (
+    <div className="zee-chat__suggestions">
+      <span>KEEP EXPLORING</span>
+      <div>
+        {suggestions.map((question) => (
+          <button key={question} type="button" onClick={() => onQuestion(question)}>
+            {question}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default function ChatWindow({ isOpen, mood, onClose, onMoodChange }) {
+  const [messages, setMessages] = useState([firstGreeting]);
+  const [draft, setDraft] = useState('');
+  const [isThinking, setIsThinking] = useState(false);
+  const [inquiryStep, setInquiryStep] = useState(null);
+  const [inquiryAnswers, setInquiryAnswers] = useState([]);
+  const textareaRef = useRef(null);
+  const messagesRef = useRef(null);
+  const activeRequestRef = useRef(null);
+  const moodTimerRef = useRef(null);
+  const prefersReducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    textareaRef.current?.focus();
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
+  useEffect(() => () => {
+      activeRequestRef.current?.abort();
+      window.clearTimeout(moodTimerRef.current);
+  }, []);
+
+  useEffect(() => {
+    messagesRef.current?.scrollTo({
+      top: messagesRef.current.scrollHeight,
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+    });
+  }, [messages, isThinking, prefersReducedMotion]);
+
+  const addMessage = (message) => {
+    setMessages((current) => [...current, { id: createId(), ...message }]);
+  };
+
+  const startInquiry = () => {
+    setInquiryStep(0);
+    setInquiryAnswers([]);
+    addMessage({
+      role: 'assistant',
+      content: `Let's put together a short project brief. ${inquiryPrompts[0]}`,
+      inquiryActive: true,
+      inquiryLocalOnly: true,
+    });
+    onMoodChange('greeting');
+    textareaRef.current?.focus();
+  };
+
+  const cancelInquiry = () => {
+    setInquiryStep(null);
+    setInquiryAnswers([]);
+    addMessage({ role: 'assistant', content: 'No problem. What else can I help you explore?' });
+    onMoodChange('idle');
+  };
+
+  const handleInquiryAnswer = (answer) => {
+    const nextAnswers = [...inquiryAnswers, answer];
+    setInquiryAnswers(nextAnswers);
+    addMessage({ role: 'user', content: answer, inquiryLocalOnly: true });
+
+    if (inquiryStep < inquiryPrompts.length - 1) {
+      const nextStep = inquiryStep + 1;
+      setInquiryStep(nextStep);
+      addMessage({
+        role: 'assistant',
+        content: inquiryPrompts[nextStep],
+        inquiryActive: true,
+        inquiryLocalOnly: true,
+      });
+    } else {
+      setInquiryStep(null);
+      addMessage({
+        role: 'assistant',
+        content: getInquirySummary(nextAnswers),
+        inquiryAnswers: nextAnswers,
+        inquiryLocalOnly: true,
+      });
+    }
+
+    onMoodChange('responding');
+    textareaRef.current?.focus();
+  };
+
+  const sendQuestion = async (question) => {
+    const text = question.trim();
+    if (!text || isThinking) return;
+
+    if (inquiryStep !== null) {
+      setDraft('');
+      handleInquiryAnswer(text);
+      return;
+    }
+
+    const userMessage = { id: createId(), role: 'user', content: text };
+    const updatedMessages = [...messages, userMessage];
+    setMessages(updatedMessages);
+    setDraft('');
+    setIsThinking(true);
+    onMoodChange('thinking');
+    const requestController = new AbortController();
+    activeRequestRef.current = requestController;
+
+    try {
+      const conversation = updatedMessages
+        .filter((message) => (
+          ['user', 'assistant'].includes(message.role)
+          && !message.inquiryLocalOnly
+        ))
+        .slice(-8)
+        .map(({ role, content }) => ({ role, content }));
+      const answer = await getPortfolioAssistantReply(conversation, {
+        signal: requestController.signal,
+      });
+      addMessage({
+        role: 'assistant',
+        content: answer,
+        relatedQuestion: text,
+        suggestions: getSuggestions(text),
+      });
+      onMoodChange(/award|first place|achievement|competition/i.test(answer) ? 'excited' : 'responding');
+    } catch (error) {
+      if (error.name !== 'AbortError') {
+        addMessage({
+          role: 'assistant',
+          content: error.message || 'I could not connect just now. You can still reach Sajeesh directly below.',
+          actions: getActionsForQuestion('contact'),
+        });
+        onMoodChange('responding');
+      }
+    } finally {
+      if (!requestController.signal.aborted) {
+        setIsThinking(false);
+        window.clearTimeout(moodTimerRef.current);
+        moodTimerRef.current = window.setTimeout(() => onMoodChange('idle'), 1400);
+      }
+    }
+  };
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    sendQuestion(draft);
+  };
+
+  const handleInputKeyDown = (event) => {
+    if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+      event.preventDefault();
+      handleSubmit(event);
+    }
+  };
+
+  const resetConversation = useCallback(() => {
+    setMessages([firstGreeting]);
+    setDraft('');
+    setInquiryStep(null);
+    setInquiryAnswers([]);
+    onMoodChange('greeting');
+  }, [onMoodChange]);
+
+  const completedInquiry = [...messages].reverse().find((message) => message.inquiryAnswers);
+  const completedAnswers = completedInquiry?.inquiryAnswers || inquiryAnswers;
+  const inquiryMessage = createInquiryMessage(completedAnswers);
+  const contactActions = completedAnswers.length ? [
+    {
+      label: 'Send through WhatsApp',
+      href: `https://wa.me/918921685844?text=${encodeURIComponent(inquiryMessage)}`,
+    },
+    {
+      label: 'Contact through Email',
+      href: `mailto:${portfolioKnowledge.contact.email}?subject=${encodeURIComponent('Project inquiry for Sajeesh')}&body=${encodeURIComponent(inquiryMessage)}`,
+    },
+  ] : [];
+
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <motion.aside
+      id="zee-chat-window"
+      className="zee-chat-window glass-panel-3d"
+      role="dialog"
+      aria-labelledby="zee-chat-title"
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 18, scale: 0.96 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.98 }}
+      transition={{ duration: prefersReducedMotion ? 0.01 : 0.24, ease: [0.22, 1, 0.36, 1] }}
+    >
+      <header className="zee-chat__header">
+        <AssistantAvatar mood={isThinking ? 'thinking' : mood} className="zee-chat__avatar" />
+        <div className="zee-chat__identity">
+          <h2 id="zee-chat-title">Zee AI</h2>
+          <p>Your Portfolio Companion</p>
+        </div>
+        <span className="zee-chat__status"><i /> Here to help</span>
+        <div className="zee-chat__header-actions">
+          <button type="button" aria-label="Clear conversation" title="Clear conversation" onClick={resetConversation} disabled={isThinking}>
+            <i className="fa-solid fa-rotate-right" aria-hidden="true" />
+          </button>
+          <button type="button" aria-label="Minimize assistant" title="Minimize assistant" onClick={onClose}>
+            <i className="fa-solid fa-minus" aria-hidden="true" />
+          </button>
+          <button type="button" aria-label="Close assistant" title="Close assistant" onClick={onClose}>
+            <i className="fa-solid fa-xmark" aria-hidden="true" />
+          </button>
+        </div>
+      </header>
+
+      <div className="zee-chat__messages" ref={messagesRef} role="log" aria-live="polite" aria-relevant="additions">
+        {messages.map((message) => (
+          <motion.div
+            key={message.id}
+            className={`zee-chat__message zee-chat__message--${message.role}`}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: prefersReducedMotion ? 0.01 : 0.2 }}
+          >
+            {message.role === 'assistant' && (
+              <AssistantAvatar mood={message.inquiryActive ? 'greeting' : 'idle'} className="zee-chat__message-avatar" />
+            )}
+            <div className="zee-chat__message-content">
+              <p>{message.content}</p>
+              {message.showInitialQuestions && (
+                <div className="zee-chat__quick-questions">
+                  {initialQuestions.map((question) => (
+                    <button key={question} type="button" onClick={() => sendQuestion(question)}>
+                      {question}
+                    </button>
+                  ))}
+                  <button type="button" onClick={startInquiry}>Discuss a project</button>
+                </div>
+              )}
+              {message.relatedQuestion && (
+                <>
+                  <MessageActions
+                    actions={getActionsForQuestion(message.relatedQuestion)}
+                    onAction={startInquiry}
+                    onClose={onClose}
+                  />
+                  <MessageSuggestions
+                    suggestions={message.suggestions}
+                    onQuestion={sendQuestion}
+                  />
+                </>
+              )}
+              {message.inquiryAnswers && (
+                <MessageActions actions={contactActions} />
+              )}
+              {message.actions && <MessageActions actions={message.actions} onClose={onClose} />}
+            </div>
+          </motion.div>
+        ))}
+
+        <AnimatePresence>
+          {isThinking && (
+            <motion.div
+              className="zee-chat__typing"
+              role="status"
+              aria-label="Zee is thinking"
+              initial={{ opacity: 0, y: 5 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+            >
+              <AssistantAvatar mood="thinking" className="zee-chat__message-avatar" />
+              <span><i /><i /><i /></span>
+              <span className="zee-chat__sr-only">Zee is thinking</span>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      <div className="zee-chat__composer">
+        <p className="zee-chat__privacy">
+          Questions are processed by OpenAI. This site does not save your chat history.
+        </p>
+        {inquiryStep !== null && (
+          <button type="button" className="zee-chat__cancel-inquiry" onClick={cancelInquiry}>
+            Cancel project brief
+          </button>
+        )}
+        <form onSubmit={handleSubmit}>
+          <label className="zee-chat__sr-only" htmlFor="zee-chat-input">Ask Zee a question</label>
+          <textarea
+            ref={textareaRef}
+            id="zee-chat-input"
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            onKeyDown={handleInputKeyDown}
+            placeholder={inquiryStep === null ? 'Ask me about Sajeesh…' : 'Type your answer…'}
+            rows={2}
+            maxLength={1200}
+            disabled={isThinking}
+          />
+          <button
+            type="submit"
+            className="zee-chat__send"
+            aria-label="Send message"
+            disabled={isThinking || !draft.trim()}
+          >
+            <i className="fa-solid fa-paper-plane" aria-hidden="true" />
+          </button>
+        </form>
+        <span className="zee-chat__hint">Enter to send · Shift + Enter for a new line</span>
+      </div>
+        </motion.aside>
+      )}
+    </AnimatePresence>
+  );
+}
