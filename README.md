@@ -39,7 +39,7 @@ Personal portfolio website showcasing web development projects, skills, and inte
    ```
    Open [http://localhost:5000](http://localhost:5000) in your browser. The contact form will submit to `/api/contact`, send you the message, and send an automated thank-you note to the visitor.
 
-   The portfolio assistant uses the server-only `OPENAI_API_KEY` through `/api/assistant`. Do not prefix it with `VITE_` or put it in React code. Visitors are informed that questions are processed by OpenAI; this site keeps chat history only in page memory.
+   The portfolio assistant uses the server-only `OPENAI_API_KEY` through `/api/assistant` for conversational answers. If the live service is unavailable, it falls back to answers from verified portfolio facts. Do not prefix the key with `VITE_` or put it in React code. Visitors are informed that questions sent to OpenAI are processed by the provider; this site keeps chat history only in page memory.
 
 ---
 

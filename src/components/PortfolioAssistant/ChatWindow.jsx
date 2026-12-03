@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import AssistantAvatar from './AssistantAvatar';
-import { getPortfolioAssistantReply } from '../../services/portfolioAssistantService';
+import {
+  getLocalPortfolioAssistantReply,
+  getPortfolioAssistantReply,
+} from '../../services/portfolioAssistantService';
 import { portfolioKnowledge } from '../../data/portfolioKnowledge';
 
 const initialQuestions = [
@@ -81,7 +84,7 @@ function getActionsForQuestion(question) {
     ];
   }
 
-  if (/about|who is|where|location/.test(normalized)) {
+  if (/who is|where|location|about sajeesh|about his background|tell me about sajeesh/.test(normalized)) {
     return [{ label: 'About Sajeesh', href: '#about1', internal: true }];
   }
 
@@ -183,6 +186,7 @@ export default function ChatWindow({ isOpen, mood, onClose, onMoodChange }) {
   const messagesRef = useRef(null);
   const activeRequestRef = useRef(null);
   const moodTimerRef = useRef(null);
+  const hasReportedFallbackRef = useRef(false);
   const prefersReducedMotion = useReducedMotion();
 
   useEffect(() => {
@@ -298,10 +302,16 @@ export default function ChatWindow({ isOpen, mood, onClose, onMoodChange }) {
       onMoodChange(/award|first place|achievement|competition/i.test(answer) ? 'excited' : 'responding');
     } catch (error) {
       if (error.name !== 'AbortError') {
+        const answer = getLocalPortfolioAssistantReply(text, messages);
+        const fallbackNotice = hasReportedFallbackRef.current
+          ? ''
+          : 'The live assistant isn’t available right now, so I’ll answer from the verified portfolio details on this page. ';
+        hasReportedFallbackRef.current = true;
         addMessage({
           role: 'assistant',
-          content: error.message || 'I could not connect just now. You can still reach Sajeesh directly below.',
-          actions: getActionsForQuestion('contact'),
+          content: `${fallbackNotice}${answer}`,
+          relatedQuestion: text,
+          suggestions: getSuggestions(text),
         });
         onMoodChange('responding');
       }
@@ -331,6 +341,7 @@ export default function ChatWindow({ isOpen, mood, onClose, onMoodChange }) {
     setDraft('');
     setInquiryStep(null);
     setInquiryAnswers([]);
+    hasReportedFallbackRef.current = false;
     onMoodChange('greeting');
   }, [onMoodChange]);
 
@@ -446,7 +457,7 @@ export default function ChatWindow({ isOpen, mood, onClose, onMoodChange }) {
 
       <div className="zee-chat__composer">
         <p className="zee-chat__privacy">
-          Questions are processed by OpenAI. This site does not save your chat history.
+          Questions are sent to OpenAI when the live assistant is configured; otherwise, answers use verified portfolio facts here. This site does not save chat history.
         </p>
         {inquiryStep !== null && (
           <button type="button" className="zee-chat__cancel-inquiry" onClick={cancelInquiry}>
