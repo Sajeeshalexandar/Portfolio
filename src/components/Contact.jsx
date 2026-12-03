@@ -49,7 +49,7 @@ export default function Contact() {
     <section className="contact" id="contact1">
       <div className="section-header-block">
         <div className="section-kicker">
-          <span>SEC_06 // SIGNAL</span>
+          <span>SEC_07 // SIGNAL</span>
         </div>
         <h2 className="heading">Contact <span>Me</span></h2>
       </div>

@@ -6,6 +6,8 @@ Personal portfolio website showcasing web development projects, skills, and inte
 
 - **Responsive Design**: Modern UI/UX with smooth animations and mobile support.
 - **Interactive Projects**: Showcases various web apps and games.
+- **Resume Showcase**: View the embedded PDF resume, download it, and browse a concise profile snapshot.
+- **WhatsApp Contact Widget**: Provides an accessible contact preview and opens a prefilled WhatsApp conversation.
 - **Automated Email Contact Service**:
   - Direct message forwarding to `sajeeshalexander@gmail.com`.
   - Instant branded thank-you / confirmation email sent to the visitor.

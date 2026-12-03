@@ -33,7 +33,8 @@ function CinematicCameraRig() {
       new THREE.Vector3(-1.5, 1.4, -14.5),  // 03 Skills
       new THREE.Vector3(0.4, 1.55, -25.5),  // 04 Services
       new THREE.Vector3(-0.9, 1.75, -36.5), // 05 Projects
-      new THREE.Vector3(0.0, 2.0, -47.5),   // 06 Contact
+      new THREE.Vector3(0.2, 1.85, -42.0),  // 06 Resume
+      new THREE.Vector3(0.0, 2.0, -47.5),   // 07 Contact
     ];
     const lookPts = [
       new THREE.Vector3(0.8, 0.75, 0.5),    // Hero Monolith
@@ -41,6 +42,7 @@ function CinematicCameraRig() {
       new THREE.Vector3(1.2, 0.9, -22.5),   // Skills Constellation
       new THREE.Vector3(0.0, 0.7, -33.5),   // Services Pillars
       new THREE.Vector3(0.2, 0.85, -44.0),  // Projects Archive
+      new THREE.Vector3(0.4, 0.9, -49.8),   // Resume
       new THREE.Vector3(0.0, 0.95, -55.5),  // Contact Beacon
     ];
     return {

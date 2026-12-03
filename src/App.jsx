@@ -5,10 +5,12 @@ import About from './components/About';
 import Skills from './components/Skills';
 import Services from './components/Services';
 import Projects from './components/Projects';
+import Resume from './components/Resume';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
 import CustomCursor from './components/ui/CustomCursor';
 import ArcticHud from './components/ui/ArcticHud';
+import WhatsAppWidget from './components/WhatsAppWidget';
 import { useDeviceCapabilities } from './hooks/useDeviceCapabilities';
 import { useSmoothScroll } from './hooks/useSmoothScroll';
 
@@ -40,9 +42,11 @@ export default function App() {
         <Skills />
         <Services />
         <Projects />
+        <Resume />
         <Contact />
       </main>
       <Footer />
+      <WhatsAppWidget />
     </div>
   );
 }

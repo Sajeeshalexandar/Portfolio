@@ -155,6 +155,17 @@ export default function Home() {
           <MagneticWrap strength={0.25}>
             <a href="#contact1" className="btn btn--ghost liquid-btn">Contact</a>
           </MagneticWrap>
+          <MagneticWrap strength={0.25}>
+            <a
+              href="/Sajeesh_Alexandar_Resume.pdf"
+              download="Sajeesh_Alexandar_Resume.pdf"
+              className="btn btn--ghost liquid-btn"
+              aria-label="Download Sajeesh Alexandar's resume as a PDF"
+            >
+              <i className="fa-solid fa-download" aria-hidden="true" />
+              Download Resume
+            </a>
+          </MagneticWrap>
         </motion.div>
       </motion.div>
 

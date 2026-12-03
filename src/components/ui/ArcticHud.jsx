@@ -6,7 +6,8 @@ const waypoints = [
   { id: 'skills', code: '03', label: 'ARSENAL' },
   { id: 'services1', code: '04', label: 'SYSTEMS' },
   { id: 'projects1', code: '05', label: 'ARCHIVE' },
-  { id: 'contact1', code: '06', label: 'SIGNAL' },
+  { id: 'resume1', code: '06', label: 'PROFILE' },
+  { id: 'contact1', code: '07', label: 'SIGNAL' },
 ];
 
 export default function ArcticHud() {

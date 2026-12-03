@@ -6,7 +6,8 @@ const navItems = [
   { label: 'About',    href: '#about1',    code: '02' },
   { label: 'Services', href: '#services1', code: '04' },
   { label: 'Projects', href: '#projects1', code: '05' },
-  { label: 'Contact',  href: '#contact1',  code: '06' },
+  { label: 'Resume',   href: '#resume1',   code: '06' },
+  { label: 'Contact',  href: '#contact1',  code: '07' },
 ];
 
 export default function Header() {
