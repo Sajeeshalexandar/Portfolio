@@ -1,18 +1,22 @@
+import { lazy, Suspense, useState } from 'react';
 import { MagneticWrap } from './ui/Interactive3D';
 import { resumeFacts } from '../data/portfolioKnowledge';
 
+const ResumeAnalyzer = lazy(() => import('./ResumeAnalyzer'));
 const resumeUrl = '/Sajeesh_Alexandar_Resume.pdf';
 
 export default function Resume() {
+  const [activeTab, setActiveTab] = useState('preview');
+
   return (
     <section className="resume" id="resume1" aria-labelledby="resume-heading">
       <div className="section-header-block">
         <div className="section-kicker">
-          <span>SEC_06 // PROFILE ARCHIVE</span>
+          <span>SEC_07 // PROFILE ARCHIVE &amp; ANALYZER</span>
         </div>
         <h2 className="heading" id="resume-heading">Resume <span>Archive</span></h2>
         <p className="resume__lead">
-          Explore my experience, education, and technical focus in the full resume below.
+          Explore my experience, education, and technical focus in the full resume below, or compare a job description locally.
         </p>
         <div className="resume__actions">
           <MagneticWrap strength={0.2}>
@@ -36,9 +40,24 @@ export default function Resume() {
               Download PDF
             </a>
           </MagneticWrap>
+          <MagneticWrap strength={0.2}>
+            <button
+              type="button"
+              className={`btn btn--ghost liquid-btn${activeTab === 'analyzer' ? ' is-active-tab' : ''}`}
+              onClick={() => setActiveTab((prev) => (prev === 'analyzer' ? 'preview' : 'analyzer'))}
+            >
+              <i className="fa-solid fa-magnifying-glass-chart" aria-hidden="true" />
+              {activeTab === 'analyzer' ? 'Back to Resume PDF' : 'AI Resume Analyzer'}
+            </button>
+          </MagneticWrap>
         </div>
       </div>
 
+      {activeTab === 'analyzer' ? (
+        <Suspense fallback={<div className="github-panel__loading">Loading Resume Analyzer…</div>}>
+          <ResumeAnalyzer />
+        </Suspense>
+      ) : (
       <div className="resume__layout">
         <article className="resume__overview glass-panel-3d">
           <div className="resume__intro">
@@ -104,6 +123,7 @@ export default function Resume() {
           </iframe>
         </div>
       </div>
+      )}
     </section>
   );
 }

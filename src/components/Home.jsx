@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { MagneticWrap } from './ui/Interactive3D';
 import { sceneState } from './three/sceneState';
+import { openZeeAI, startPortfolioTour } from '../utils/portfolioEvents';
 
-const roles = ['Web Developer', 'Full Stack Dev', 'UI Designer', 'Django Expert'];
+const roles = ['Full Stack Developer', 'Python Developer', 'Django Developer', 'React Developer'];
 
 const floatingTechOrbs = [
   { icon: 'fa-brands fa-react', label: 'React', posClass: 'orb-1' },
@@ -77,7 +78,7 @@ export default function Home() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.35 }}
         >
-          <span>SEC_01 // ORIGIN</span>
+          <span>SA. // BUILDING DIGITAL EXPERIENCES.</span>
         </motion.div>
 
         <motion.div
@@ -98,12 +99,21 @@ export default function Home() {
           Hi, It&apos;s <span className="hero-name-glow">Sajeesh</span>
         </motion.h1>
 
+        <motion.p
+          className="hero-subtitle-line"
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.65, delay: 0.62 }}
+        >
+          Full Stack Developer | Python Developer | Django | React
+        </motion.p>
+
         <motion.h3
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.68 }}
         >
-          I&apos;m a <span className="typing-text" ref={typingRef}>Web Developer</span>
+          I&apos;m a <span className="typing-text" ref={typingRef}>Full Stack Developer</span>
         </motion.h3>
 
         <motion.p
@@ -111,8 +121,8 @@ export default function Home() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.8 }}
         >
-          I build responsive, modern, and user-friendly websites that help businesses establish a
-          strong online presence and achieve their digital goals.
+          Building Digital Experiences. I design and engineer responsive web applications,
+          role-based Django backends, REST APIs, and modern React interfaces that solve real-world problems.
         </motion.p>
 
         <motion.div
@@ -150,10 +160,10 @@ export default function Home() {
           transition={{ duration: 0.7, delay: 1.04 }}
         >
           <MagneticWrap strength={0.25}>
-            <a href="#projects1" className="btn liquid-btn">Projects</a>
+            <a href="#projects1" className="btn liquid-btn">Explore Projects</a>
           </MagneticWrap>
           <MagneticWrap strength={0.25}>
-            <a href="#contact1" className="btn btn--ghost liquid-btn">Contact</a>
+            <a href="#contact1" className="btn btn--ghost liquid-btn">Contact Me</a>
           </MagneticWrap>
           <MagneticWrap strength={0.25}>
             <a
@@ -165,6 +175,26 @@ export default function Home() {
               <i className="fa-solid fa-download" aria-hidden="true" />
               Download Resume
             </a>
+          </MagneticWrap>
+          <MagneticWrap strength={0.25}>
+            <button
+              type="button"
+              className="btn btn--ghost liquid-btn"
+              onClick={() => openZeeAI()}
+            >
+              <i className="fa-solid fa-robot" aria-hidden="true" />
+              Ask Zee AI
+            </button>
+          </MagneticWrap>
+          <MagneticWrap strength={0.25}>
+            <button
+              type="button"
+              className="btn btn--ghost liquid-btn"
+              onClick={() => startPortfolioTour('recruiter')}
+            >
+              <i className="fa-solid fa-compass" aria-hidden="true" />
+              Guided Tour
+            </button>
           </MagneticWrap>
         </motion.div>
       </motion.div>

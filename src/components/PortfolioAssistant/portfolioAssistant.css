@@ -902,3 +902,39 @@
         animation: none !important;
     }
 }
+
+/* Voice & Model Progress enhancements */
+.zee-chat__mic {
+  width: 3.8rem;
+  height: 3.8rem;
+  border-radius: 50%;
+  border: 1px solid rgba(127, 169, 216, 0.35);
+  background: rgba(16, 23, 34, 0.75);
+  color: #eaf0f6;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: 0.25s ease;
+}
+
+.zee-chat__mic.is-listening {
+  border-color: #ef4444;
+  color: #ef4444;
+  box-shadow: 0 0 14px rgba(239, 68, 68, 0.45);
+}
+
+.zee-chat__progress-bar {
+  width: 100%;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: rgba(127, 169, 216, 0.18);
+  overflow: hidden;
+  margin-top: 0.5rem;
+}
+
+.zee-chat__progress-bar > div {
+  height: 100%;
+  background: linear-gradient(90deg, #7fa9d8, #eaf0f6);
+  transition: width 0.2s ease;
+}

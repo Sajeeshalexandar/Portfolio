@@ -1,0 +1,17 @@
+{
+  "name": "Sajeesh Alexandar | Developer Portfolio",
+  "short_name": "SA. Portfolio",
+  "description": "Cinematic 3D AI-powered developer portfolio of Sajeesh Alexandar — Full Stack Developer (Python, Django, React).",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090e16",
+  "theme_color": "#090e16",
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -174,22 +174,57 @@ function MessageSuggestions({ suggestions, onQuestion }) {
   );
 }
 
-export default function ChatWindow({ isOpen, mood, onClose, onMoodChange }) {
+export default function ChatWindow({
+  isOpen,
+  mood,
+  onClose,
+  onMoodChange,
+  queuedPrompt = '',
+  onConsumeQueuedPrompt,
+}) {
   const [messages, setMessages] = useState([firstGreeting]);
   const [draft, setDraft] = useState('');
   const [isThinking, setIsThinking] = useState(false);
   const [streamingAnswer, setStreamingAnswer] = useState('');
   const [inquiryStep, setInquiryStep] = useState(null);
   const [inquiryAnswers, setInquiryAnswers] = useState([]);
+  const [voiceEnabled, setVoiceEnabled] = useState(false);
+  const [isListening, setIsListening] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+  const [voiceNotice, setVoiceNotice] = useState('');
   const textareaRef = useRef(null);
   const messagesRef = useRef(null);
   const activeRequestRef = useRef(null);
+  const recognitionRef = useRef(null);
   const moodTimerRef = useRef(null);
   const hasReportedFallbackRef = useRef(false);
   const prefersReducedMotion = useReducedMotion();
   const zeeAI = useZeeAI({
     onStreamingAnswer: (answer) => setStreamingAnswer(answer),
   });
+
+  const stopSpeaking = useCallback(() => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    setIsSpeaking(false);
+  }, []);
+
+  const speakText = useCallback((text) => {
+    if (!voiceEnabled || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text.replace(/[*_`#]/g, ''));
+      utterance.rate = 1.02;
+      utterance.pitch = 1.05;
+      utterance.onstart = () => setIsSpeaking(true);
+      utterance.onend = () => setIsSpeaking(false);
+      utterance.onerror = () => setIsSpeaking(false);
+      window.speechSynthesis.speak(utterance);
+    } catch {
+      setIsSpeaking(false);
+    }
+  }, [voiceEnabled]);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -204,7 +239,9 @@ export default function ChatWindow({ isOpen, mood, onClose, onMoodChange }) {
   useEffect(() => () => {
       activeRequestRef.current?.abort();
       window.clearTimeout(moodTimerRef.current);
-  }, []);
+      recognitionRef.current?.abort?.();
+      stopSpeaking();
+  }, [stopSpeaking]);
 
   useEffect(() => {
     messagesRef.current?.scrollTo({
@@ -298,6 +335,7 @@ export default function ChatWindow({ isOpen, mood, onClose, onMoodChange }) {
         relatedQuestion: text,
         suggestions: getSuggestions(text),
       });
+      speakText(answer);
       onMoodChange(/award|first place|achievement|competition/i.test(answer) ? 'excited' : 'responding');
     } catch {
       const answer = getLocalPortfolioAssistantReply(text, messages);
@@ -305,18 +343,76 @@ export default function ChatWindow({ isOpen, mood, onClose, onMoodChange }) {
         ? ''
         : 'Zee AI couldn’t run locally, so I’ll answer from the verified portfolio details on this page. ';
       hasReportedFallbackRef.current = true;
+      const fullFallback = `${fallbackNotice}${answer}`;
       addMessage({
         role: 'assistant',
-        content: `${fallbackNotice}${answer}`,
+        content: fullFallback,
         relatedQuestion: text,
         suggestions: getSuggestions(text),
       });
+      speakText(fullFallback);
       onMoodChange('responding');
     } finally {
       setStreamingAnswer('');
       setIsThinking(false);
       window.clearTimeout(moodTimerRef.current);
       moodTimerRef.current = window.setTimeout(() => onMoodChange('idle'), 1400);
+    }
+  };
+
+  const sendQuestionRef = useRef(sendQuestion);
+  sendQuestionRef.current = sendQuestion;
+
+  useEffect(() => {
+    if (isOpen && queuedPrompt && !isThinking) {
+      const promptToSend = queuedPrompt;
+      onConsumeQueuedPrompt?.();
+      sendQuestionRef.current(promptToSend);
+    }
+  }, [isOpen, queuedPrompt, isThinking, onConsumeQueuedPrompt]);
+
+  const toggleVoiceInput = () => {
+    if (isListening) {
+      recognitionRef.current?.stop?.();
+      setIsListening(false);
+      return;
+    }
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      setVoiceNotice('Voice input is not supported in this browser. You can still type your question.');
+      return;
+    }
+    setVoiceNotice('');
+    try {
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+      recognition.onstart = () => {
+        setIsListening(true);
+        onMoodChange('greeting');
+      };
+      recognition.onresult = (event) => {
+        const transcript = event.results?.[0]?.[0]?.transcript || '';
+        if (transcript.trim()) {
+          setDraft(transcript);
+          sendQuestionRef.current(transcript);
+        }
+      };
+      recognition.onerror = (event) => {
+        setIsListening(false);
+        if (event.error === 'not-allowed') {
+          setVoiceNotice('Microphone permission was denied. Enable mic access in browser settings or type below.');
+        } else {
+          setVoiceNotice(`Voice recognition error (${event.error}). Please try again or type your question.`);
+        }
+      };
+      recognition.onend = () => setIsListening(false);
+      recognitionRef.current = recognition;
+      recognition.start();
+    } catch {
+      setIsListening(false);
+      setVoiceNotice('Could not start microphone. Please type your question.');
     }
   };
 
@@ -379,6 +475,23 @@ export default function ChatWindow({ isOpen, mood, onClose, onMoodChange }) {
           <i /> {zeeAI.isModelReady ? 'Local AI ready' : zeeAI.isLoading ? 'Loading local AI' : 'Local mode'}
         </span>
         <div className="zee-chat__header-actions">
+          {isSpeaking && (
+            <button type="button" aria-label="Stop speaking" title="Stop speaking" onClick={stopSpeaking}>
+              <i className="fa-solid fa-volume-xmark" aria-hidden="true" />
+            </button>
+          )}
+          <button
+            type="button"
+            aria-label={voiceEnabled ? 'Mute Zee voice' : 'Enable Zee voice responses'}
+            title={voiceEnabled ? 'Voice responses ON' : 'Voice responses OFF'}
+            onClick={() => {
+              const next = !voiceEnabled;
+              setVoiceEnabled(next);
+              if (!next) stopSpeaking();
+            }}
+          >
+            <i className={`fa-solid ${voiceEnabled ? 'fa-volume-high' : 'fa-volume-off'}`} aria-hidden="true" />
+          </button>
           <button type="button" aria-label="Clear conversation" title="Clear conversation" onClick={resetConversation} disabled={isThinking}>
             <i className="fa-solid fa-rotate-right" aria-hidden="true" />
           </button>
@@ -470,10 +583,16 @@ export default function ChatWindow({ isOpen, mood, onClose, onMoodChange }) {
           </button>
         )}
         {zeeAI.isLoading && (
-          <p className="zee-chat__loading-status" role="status">
-            {zeeAI.loadingProgress?.text || 'Preparing Zee AI…'}
-          </p>
+          <div className="zee-chat__loading-status" role="status">
+            <p>{zeeAI.loadingProgress?.text || 'Preparing Zee AI…'}</p>
+            {typeof zeeAI.loadingProgress?.progress === 'number' && (
+              <div className="zee-chat__progress-bar">
+                <div style={{ width: `${Math.round(zeeAI.loadingProgress.progress * 100)}%` }} />
+              </div>
+            )}
+          </div>
         )}
+        {voiceNotice && <p className="zee-chat__error" role="status">{voiceNotice}</p>}
         {zeeAI.error && <p className="zee-chat__error" role="alert">{zeeAI.error}</p>}
         {inquiryStep !== null && (
           <button type="button" className="zee-chat__cancel-inquiry" onClick={cancelInquiry}>
@@ -488,11 +607,21 @@ export default function ChatWindow({ isOpen, mood, onClose, onMoodChange }) {
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={handleInputKeyDown}
-            placeholder={inquiryStep === null ? 'Ask me about Sajeesh…' : 'Type your answer…'}
+            placeholder={isListening ? 'Listening… speak now' : inquiryStep === null ? 'Ask me about Sajeesh…' : 'Type your answer…'}
             rows={2}
             maxLength={1200}
             disabled={isThinking}
           />
+          <button
+            type="button"
+            className={`zee-chat__mic${isListening ? ' is-listening' : ''}`}
+            aria-label={isListening ? 'Stop voice input' : 'Ask by voice'}
+            title={isListening ? 'Listening… click to stop' : 'Ask by voice'}
+            onClick={toggleVoiceInput}
+            disabled={isThinking}
+          >
+            <i className={`fa-solid ${isListening ? 'fa-microphone-lines' : 'fa-microphone'}`} aria-hidden="true" />
+          </button>
           <button
             type="submit"
             className="zee-chat__send"

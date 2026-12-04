@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import AssistantAvatar from './AssistantAvatar';
+import { PORTFOLIO_EVENTS } from '../../utils/portfolioEvents';
 import './portfolioAssistant.css';
 
 const ChatWindow = lazy(() => import('./ChatWindow'));
@@ -10,6 +11,7 @@ export default function AssistantLauncher() {
   const [welcomeVisible, setWelcomeVisible] = useState(false);
   const [welcomeDismissed, setWelcomeDismissed] = useState(false);
   const [mood, setMood] = useState('sleeping');
+  const [queuedPrompt, setQueuedPrompt] = useState('');
   const triggerRef = useRef(null);
   const greetingTimerRef = useRef(null);
 
@@ -57,6 +59,16 @@ export default function AssistantLauncher() {
   }, []);
 
   useEffect(() => () => window.clearTimeout(greetingTimerRef.current), []);
+
+  useEffect(() => {
+    const handleOpenZee = (event) => {
+      const prompt = event.detail?.prompt || '';
+      if (prompt) setQueuedPrompt(prompt);
+      openAssistant();
+    };
+    window.addEventListener(PORTFOLIO_EVENTS.OPEN_ZEE, handleOpenZee);
+    return () => window.removeEventListener(PORTFOLIO_EVENTS.OPEN_ZEE, handleOpenZee);
+  }, [openAssistant]);
 
   const handlePointerMove = (event) => {
     if (event.pointerType !== 'mouse') return;
@@ -116,7 +128,14 @@ export default function AssistantLauncher() {
 
       {hasOpened && (
         <Suspense fallback={<div className="zee-assistant__loading" role="status">Opening Zee AI…</div>}>
-          <ChatWindow isOpen={isOpen} mood={mood} onClose={closeAssistant} onMoodChange={setMood} />
+          <ChatWindow
+            isOpen={isOpen}
+            mood={mood}
+            onClose={closeAssistant}
+            onMoodChange={setMood}
+            queuedPrompt={queuedPrompt}
+            onConsumeQueuedPrompt={() => setQueuedPrompt('')}
+          />
         </Suspense>
       )}
     </div>

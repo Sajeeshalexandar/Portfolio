@@ -4,10 +4,11 @@ const waypoints = [
   { id: 'home', code: '01', label: 'ORIGIN' },
   { id: 'about1', code: '02', label: 'IDENTITY' },
   { id: 'skills', code: '03', label: 'ARSENAL' },
-  { id: 'services1', code: '04', label: 'SYSTEMS' },
-  { id: 'projects1', code: '05', label: 'ARCHIVE' },
-  { id: 'resume1', code: '06', label: 'PROFILE' },
-  { id: 'contact1', code: '07', label: 'SIGNAL' },
+  { id: 'timeline1', code: '04', label: 'TIMELINE' },
+  { id: 'services1', code: '05', label: 'SYSTEMS' },
+  { id: 'projects1', code: '06', label: 'ARCHIVE' },
+  { id: 'resume1', code: '07', label: 'PROFILE' },
+  { id: 'contact1', code: '08', label: 'SIGNAL' },
 ];
 
 export default function ArcticHud() {
