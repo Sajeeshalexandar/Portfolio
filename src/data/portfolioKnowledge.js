@@ -3,7 +3,7 @@ export const projects = [
     featured: true,
     category: 'Full Stack',
     status: 'Deployed on Render',
-    img: '/hospitalManagement.png',
+    img: '/hospitalManagement.webp',
     imgAlt: 'Screenshot of Hospital Management SaaS',
     tags: ['Python', 'Django', 'SaaS', 'REST API'],
     title: 'Hospital Management SaaS',
@@ -22,7 +22,7 @@ export const projects = [
   {
     category: 'Frontend',
     status: 'Deployed on Render',
-    img: '/scopeIndiaClone.png',
+    img: '/scopeIndiaClone.webp',
     imgAlt: 'Screenshot of Scope India Website Clone',
     tags: ['HTML', 'CSS', 'JavaScript', 'Student Portal'],
     title: 'Scope India Clone',
@@ -37,7 +37,7 @@ export const projects = [
   {
     category: 'Interactive Games',
     status: 'Source on GitHub',
-    img: '/cardflipGame.png',
+    img: '/cardflipGame.webp',
     imgAlt: 'Screenshot of the Card Flip Memory Game',
     tags: ['HTML', 'CSS', 'JavaScript'],
     title: 'Card Flip Memory Game',
@@ -51,7 +51,7 @@ export const projects = [
   {
     category: 'Frontend',
     status: 'Source on GitHub',
-    img: '/QuizzApp.png',
+    img: '/QuizzApp.webp',
     imgAlt: 'Screenshot of the Interactive Quiz Application',
     tags: ['HTML', 'CSS', 'JavaScript'],
     title: 'Interactive Quiz Application',
@@ -65,7 +65,7 @@ export const projects = [
   {
     category: 'Utilities',
     status: 'Source on GitHub',
-    img: '/dynamicIdCard.png',
+    img: '/dynamicIdCard.webp',
     imgAlt: 'Screenshot of the Dynamic ID Card Generator',
     tags: ['HTML', 'CSS', 'jQuery'],
     title: 'Dynamic ID Card Generator',
@@ -79,7 +79,7 @@ export const projects = [
   {
     category: 'Interactive Games',
     status: 'Source on GitHub',
-    img: '/BaloonPop.png',
+    img: '/BaloonPop.webp',
     imgAlt: 'Screenshot of the Balloon Pop Arcade Game',
     tags: ['HTML', 'CSS', 'JavaScript'],
     title: 'Balloon Pop Arcade Game',
@@ -93,7 +93,7 @@ export const projects = [
   {
     category: 'Utilities',
     status: 'Source on GitHub',
-    img: '/TodoApp.png',
+    img: '/TodoApp.webp',
     imgAlt: 'Screenshot of the Todo List Manager',
     tags: ['HTML', 'CSS', 'JavaScript'],
     title: 'Todo List Manager',
@@ -107,7 +107,7 @@ export const projects = [
   {
     category: 'React',
     status: 'Source on GitHub',
-    img: '/petApp.png',
+    img: '/petApp.webp',
     imgAlt: 'Screenshot of the PetHub pet shop website',
     tags: ['React', 'CSS', 'JavaScript'],
     title: 'PetHub – Pet Shop Website',

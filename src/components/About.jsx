@@ -58,6 +58,8 @@ export default function About() {
           <img
             src="/sajeesh-about.webp"
             alt="Portrait of Sajeesh Alexandar"
+            width="2048"
+            height="2868"
             loading="lazy"
             decoding="async"
           />

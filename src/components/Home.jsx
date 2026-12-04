@@ -220,7 +220,15 @@ export default function Home() {
           <div className="img-ring-outer" aria-hidden="true" />
           <div className="img-ring" aria-hidden="true" />
           <div className="portrait-image-mask">
-            <img className="h-img" src="/sajeesh-about-hd.webp" alt="Portrait of Sajeesh Alexandar" />
+            <img
+              className="h-img"
+              src="/sajeesh-about-hd.webp"
+              alt="Portrait of Sajeesh Alexandar"
+              width="1600"
+              height="2240"
+              fetchPriority="high"
+              decoding="async"
+            />
           </div>
 
           {floatingTechOrbs.map(({ icon, label, posClass }) => (

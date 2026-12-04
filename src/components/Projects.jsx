@@ -117,7 +117,7 @@ function ProjectCard({ project, index, onOpenCaseStudy }) {
   return (
     <TiltCard className="project-card glass-panel-3d" maxTilt={project.featured ? 4 : 8}>
       <div className="project-img-wrap">
-        <img src={project.img} alt={project.imgAlt} loading="lazy" />
+        <img src={project.img} alt={project.imgAlt} loading="lazy" decoding="async" />
         <span className="project-index">ARC_0{index + 1}</span>
         <div className="project-overlay">
           <div className="project-links">

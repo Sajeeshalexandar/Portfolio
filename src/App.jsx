@@ -21,10 +21,10 @@ import NotFound from './components/NotFound';
 import { useDeviceCapabilities } from './hooks/useDeviceCapabilities';
 import { useSmoothScroll } from './hooks/useSmoothScroll';
 import { PORTFOLIO_EVENTS } from './utils/portfolioEvents';
-import KnowledgeAdmin from './components/KnowledgeAdmin';
 
 const SceneBackground = lazy(() => import('./components/three/SceneBackground'));
 const ExperienceCenter = lazy(() => import('./components/ExperienceCenter/ExperienceCenter'));
+const KnowledgeAdmin = lazy(() => import('./components/KnowledgeAdmin'));
 
 export default function App() {
   const { isTouch, isMobile, prefersReducedMotion, hasWebGL } = useDeviceCapabilities();
@@ -43,7 +43,11 @@ export default function App() {
 
   const path = window.location.pathname;
   if (path === '/knowledge-admin') {
-    return <KnowledgeAdmin />;
+    return (
+      <Suspense fallback={<main className="knowledge-admin">Loading knowledge dashboard…</main>}>
+        <KnowledgeAdmin />
+      </Suspense>
+    );
   }
   if (path !== '/' && path !== '/index.html') {
     return <NotFound />;
