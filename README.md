@@ -29,8 +29,6 @@ Personal portfolio website showcasing web development projects, skills, and inte
    PORT=5000
    EMAIL_USER=sajeeshalexander@gmail.com
    EMAIL_PASS=<your-gmail-app-password>
-   OPENAI_API_KEY=<your-openai-api-key>
-   PORTFOLIO_AI_MODEL=gpt-4o-mini
    ```
 
 3. **Start the local server**:
@@ -39,7 +37,30 @@ Personal portfolio website showcasing web development projects, skills, and inte
    ```
    Open [http://localhost:5000](http://localhost:5000) in your browser. The contact form will submit to `/api/contact`, send you the message, and send an automated thank-you note to the visitor.
 
-   The portfolio assistant uses the server-only `OPENAI_API_KEY` through `/api/assistant` for conversational answers. If the live service is unavailable, it falls back to answers from verified portfolio facts. Do not prefix the key with `VITE_` or put it in React code. Visitors are informed that questions sent to OpenAI are processed by the provider; this site keeps chat history only in page memory.
+   Zee AI loads a quantized open-weight model inside the visitor's browser only after the user chooses “Start local AI.” Without WebGPU or before initialization, it uses verified local portfolio facts. Chat history remains in page memory and is not sent to an AI provider.
+
+## Zee AI public knowledge ingestion
+
+Set `ZEE_OWNER_PASSWORD` in `.env` or in the deployment environment. The private dashboard is available at `/knowledge-admin`.
+
+The dashboard accepts public HTTP/HTTPS sources, applies same-domain and private-network protections, displays extracted pages and discovered links, supports review and approval, and exports `approvedKnowledge.json`.
+
+For approved knowledge to be used publicly:
+
+1. Export the approved JSON.
+2. Replace `src/data/approvedKnowledge.json` with the export.
+3. Keep rejected or pending items out of `approvedKnowledge`.
+4. Run `npm run build`.
+
+The Python ingestion utility is an owner-controlled alternative:
+
+```bash
+cd ingestion
+python -m pip install -r requirements.txt
+python main.py https://example.com --platform website --max-pages 12 --output ../src/data/approvedKnowledge.json
+```
+
+The Python utility creates pending review data and failures; it does not approve or publish knowledge automatically. Social platforms and restricted pages may require an owner-provided export and may not allow automated extraction.
 
 ---
 
@@ -51,8 +72,6 @@ Personal portfolio website showcasing web development projects, skills, and inte
 3. In **Environment Variables**, add:
    - `EMAIL_USER`: `sajeeshalexander@gmail.com`
    - `EMAIL_PASS`: your Gmail app password
-   - `OPENAI_API_KEY`: your OpenAI API key (server-side only)
-   - `PORTFOLIO_AI_MODEL`: optional; defaults to `gpt-4o-mini`
 4. Click **Deploy**. Vercel will host both your portfolio and the serverless email API (`api/contact.js`) seamlessly!
 
 ### Option 2: Render.com / Railway (Deploy Backend with GitHub Pages)

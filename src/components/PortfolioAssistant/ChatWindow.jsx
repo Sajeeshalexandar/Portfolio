@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import AssistantAvatar from './AssistantAvatar';
-import {
-  getLocalPortfolioAssistantReply,
-  getPortfolioAssistantReply,
-} from '../../services/portfolioAssistantService';
 import { portfolioKnowledge } from '../../data/portfolioKnowledge';
+import { getLocalPortfolioAssistantReply } from '../../services/portfolioAssistantService';
+import useZeeAI from '../../hooks/useZeeAI';
 
 const initialQuestions = [
   'Who is Sajeesh?',
@@ -180,6 +178,7 @@ export default function ChatWindow({ isOpen, mood, onClose, onMoodChange }) {
   const [messages, setMessages] = useState([firstGreeting]);
   const [draft, setDraft] = useState('');
   const [isThinking, setIsThinking] = useState(false);
+  const [streamingAnswer, setStreamingAnswer] = useState('');
   const [inquiryStep, setInquiryStep] = useState(null);
   const [inquiryAnswers, setInquiryAnswers] = useState([]);
   const textareaRef = useRef(null);
@@ -188,6 +187,9 @@ export default function ChatWindow({ isOpen, mood, onClose, onMoodChange }) {
   const moodTimerRef = useRef(null);
   const hasReportedFallbackRef = useRef(false);
   const prefersReducedMotion = useReducedMotion();
+  const zeeAI = useZeeAI({
+    onStreamingAnswer: (answer) => setStreamingAnswer(answer),
+  });
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -277,10 +279,9 @@ export default function ChatWindow({ isOpen, mood, onClose, onMoodChange }) {
     const updatedMessages = [...messages, userMessage];
     setMessages(updatedMessages);
     setDraft('');
+    setStreamingAnswer('');
     setIsThinking(true);
     onMoodChange('thinking');
-    const requestController = new AbortController();
-    activeRequestRef.current = requestController;
 
     try {
       const conversation = updatedMessages
@@ -290,9 +291,7 @@ export default function ChatWindow({ isOpen, mood, onClose, onMoodChange }) {
         ))
         .slice(-8)
         .map(({ role, content }) => ({ role, content }));
-      const answer = await getPortfolioAssistantReply(conversation, {
-        signal: requestController.signal,
-      });
+      const answer = await zeeAI.sendMessage(text, conversation);
       addMessage({
         role: 'assistant',
         content: answer,
@@ -300,27 +299,24 @@ export default function ChatWindow({ isOpen, mood, onClose, onMoodChange }) {
         suggestions: getSuggestions(text),
       });
       onMoodChange(/award|first place|achievement|competition/i.test(answer) ? 'excited' : 'responding');
-    } catch (error) {
-      if (error.name !== 'AbortError') {
-        const answer = getLocalPortfolioAssistantReply(text, messages);
-        const fallbackNotice = hasReportedFallbackRef.current
-          ? ''
-          : 'The live assistant isn’t available right now, so I’ll answer from the verified portfolio details on this page. ';
-        hasReportedFallbackRef.current = true;
-        addMessage({
-          role: 'assistant',
-          content: `${fallbackNotice}${answer}`,
-          relatedQuestion: text,
-          suggestions: getSuggestions(text),
-        });
-        onMoodChange('responding');
-      }
+    } catch {
+      const answer = getLocalPortfolioAssistantReply(text, messages);
+      const fallbackNotice = hasReportedFallbackRef.current
+        ? ''
+        : 'Zee AI couldn’t run locally, so I’ll answer from the verified portfolio details on this page. ';
+      hasReportedFallbackRef.current = true;
+      addMessage({
+        role: 'assistant',
+        content: `${fallbackNotice}${answer}`,
+        relatedQuestion: text,
+        suggestions: getSuggestions(text),
+      });
+      onMoodChange('responding');
     } finally {
-      if (!requestController.signal.aborted) {
-        setIsThinking(false);
-        window.clearTimeout(moodTimerRef.current);
-        moodTimerRef.current = window.setTimeout(() => onMoodChange('idle'), 1400);
-      }
+      setStreamingAnswer('');
+      setIsThinking(false);
+      window.clearTimeout(moodTimerRef.current);
+      moodTimerRef.current = window.setTimeout(() => onMoodChange('idle'), 1400);
     }
   };
 
@@ -339,6 +335,7 @@ export default function ChatWindow({ isOpen, mood, onClose, onMoodChange }) {
   const resetConversation = useCallback(() => {
     setMessages([firstGreeting]);
     setDraft('');
+    setStreamingAnswer('');
     setInquiryStep(null);
     setInquiryAnswers([]);
     hasReportedFallbackRef.current = false;
@@ -378,7 +375,9 @@ export default function ChatWindow({ isOpen, mood, onClose, onMoodChange }) {
           <h2 id="zee-chat-title">Zee AI</h2>
           <p>Your Portfolio Companion</p>
         </div>
-        <span className="zee-chat__status"><i /> Here to help</span>
+        <span className="zee-chat__status">
+          <i /> {zeeAI.isModelReady ? 'Local AI ready' : zeeAI.isLoading ? 'Loading local AI' : 'Local mode'}
+        </span>
         <div className="zee-chat__header-actions">
           <button type="button" aria-label="Clear conversation" title="Clear conversation" onClick={resetConversation} disabled={isThinking}>
             <i className="fa-solid fa-rotate-right" aria-hidden="true" />
@@ -448,7 +447,13 @@ export default function ChatWindow({ isOpen, mood, onClose, onMoodChange }) {
               exit={{ opacity: 0 }}
             >
               <AssistantAvatar mood="thinking" className="zee-chat__message-avatar" />
-              <span><i /><i /><i /></span>
+              {streamingAnswer ? (
+                <div className="zee-chat__message-content">
+                  <p>{streamingAnswer}</p>
+                </div>
+              ) : (
+                <span><i /><i /><i /></span>
+              )}
               <span className="zee-chat__sr-only">Zee is thinking</span>
             </motion.div>
           )}
@@ -457,8 +462,19 @@ export default function ChatWindow({ isOpen, mood, onClose, onMoodChange }) {
 
       <div className="zee-chat__composer">
         <p className="zee-chat__privacy">
-          Questions are sent to OpenAI when the live assistant is configured; otherwise, answers use verified portfolio facts here. This site does not save chat history.
+          AI runs in this browser after initialization. Your questions are not sent to an external AI provider.
         </p>
+        {!zeeAI.isModelReady && !zeeAI.isLoading && (
+          <button type="button" className="zee-chat__initialize" onClick={zeeAI.initializeAI}>
+            Start local AI
+          </button>
+        )}
+        {zeeAI.isLoading && (
+          <p className="zee-chat__loading-status" role="status">
+            {zeeAI.loadingProgress?.text || 'Preparing Zee AI…'}
+          </p>
+        )}
+        {zeeAI.error && <p className="zee-chat__error" role="alert">{zeeAI.error}</p>}
         {inquiryStep !== null && (
           <button type="button" className="zee-chat__cancel-inquiry" onClick={cancelInquiry}>
             Cancel project brief
@@ -480,10 +496,14 @@ export default function ChatWindow({ isOpen, mood, onClose, onMoodChange }) {
           <button
             type="submit"
             className="zee-chat__send"
-            aria-label="Send message"
-            disabled={isThinking || !draft.trim()}
+            aria-label={isThinking ? 'Stop generating' : 'Send message'}
+            disabled={!isThinking && !draft.trim()}
+            onClick={isThinking ? (event) => {
+              event.preventDefault();
+              zeeAI.stopGeneration();
+            } : undefined}
           >
-            <i className="fa-solid fa-paper-plane" aria-hidden="true" />
+            <i className={isThinking ? 'fa-solid fa-stop' : 'fa-solid fa-paper-plane'} aria-hidden="true" />
           </button>
         </form>
         <span className="zee-chat__hint">Enter to send · Shift + Enter for a new line</span>

@@ -1,0 +1,159 @@
+.knowledge-admin {
+    min-height: 100vh;
+    padding: 4rem max(2rem, 7vw);
+    color: var(--snow-white);
+    background: var(--arctic-abyss);
+    font-family: var(--font-sans);
+}
+
+.knowledge-admin--login {
+    display: grid;
+    place-items: center;
+}
+
+.knowledge-admin__panel,
+.knowledge-admin__review,
+.knowledge-admin__lists,
+.knowledge-admin__export {
+    margin-top: 2rem;
+    padding: 2.4rem;
+    border: 1px solid var(--border-ice);
+    border-radius: 1.6rem;
+    background: var(--panel-bg-strong);
+}
+
+.knowledge-admin--login .knowledge-admin__panel {
+    width: min(42rem, 100%);
+}
+
+.knowledge-admin__header,
+.knowledge-admin__section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+}
+
+.knowledge-admin__eyebrow,
+.knowledge-admin__stats span {
+    color: var(--ice-blue);
+    font-family: var(--font-mono);
+    font-size: 1.1rem;
+    letter-spacing: 0.08em;
+}
+
+.knowledge-admin h1 { margin-top: 0.8rem; font-size: 3.2rem; }
+.knowledge-admin h2 { margin-bottom: 1.4rem; font-size: 2rem; }
+.knowledge-admin h3 { margin: 0.8rem 0; font-size: 1.7rem; }
+
+.knowledge-admin__stats {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.knowledge-admin__stats article {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 1.6rem;
+    border: 1px solid var(--border-ice);
+    border-radius: 1.2rem;
+    background: var(--panel-bg);
+}
+
+.knowledge-admin__stats strong { font-size: 2.4rem; }
+
+.knowledge-admin label {
+    display: block;
+    margin: 1.2rem 0 0.6rem;
+    color: var(--ice-grey);
+}
+
+.knowledge-admin input,
+.knowledge-admin select {
+    width: 100%;
+    min-height: 4.2rem;
+    padding: 0.8rem 1.1rem;
+    border: 1px solid rgba(127, 169, 216, 0.36);
+    border-radius: 0.9rem;
+    color: var(--snow-white);
+    background: rgba(6, 10, 16, 0.72);
+    font: inherit;
+}
+
+.knowledge-admin button {
+    min-height: 4rem;
+    margin-top: 1.2rem;
+    padding: 0.8rem 1.4rem;
+    border: 1px solid rgba(127, 169, 216, 0.42);
+    border-radius: 0.9rem;
+    color: var(--snow-white);
+    background: rgba(127, 169, 216, 0.16);
+    cursor: pointer;
+}
+
+.knowledge-admin button:disabled { opacity: 0.55; cursor: wait; }
+
+.knowledge-admin__source-form {
+    display: grid;
+    grid-template-columns: minmax(20rem, 1fr) 16rem 12rem auto;
+    align-items: end;
+    gap: 1rem;
+}
+
+.knowledge-admin__source-form label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
+.knowledge-admin__status { margin-top: 1.2rem; color: var(--ice-grey); }
+
+.knowledge-admin__page {
+    margin-top: 1.2rem;
+    padding: 1.6rem;
+    border: 1px solid var(--border-frost);
+    border-radius: 1.2rem;
+    background: rgba(9, 14, 22, 0.72);
+}
+
+.knowledge-admin__page a { color: var(--ice-blue); overflow-wrap: anywhere; }
+.knowledge-admin__page p { margin-top: 1rem; color: var(--ice-grey); line-height: 1.6; }
+.knowledge-admin__page summary { margin-top: 1rem; cursor: pointer; }
+.knowledge-admin__page pre {
+    max-height: 28rem;
+    overflow: auto;
+    margin-top: 1rem;
+    padding: 1.2rem;
+    border-radius: 0.8rem;
+    color: var(--snow-white);
+    background: #060a10;
+    white-space: pre-wrap;
+}
+
+.knowledge-admin__badge {
+    display: inline-block;
+    padding: 0.3rem 0.7rem;
+    border-radius: 2rem;
+    font-family: var(--font-mono);
+    font-size: 1rem;
+}
+
+.knowledge-admin__badge--approved { background: rgba(90, 180, 130, 0.22); }
+.knowledge-admin__badge--rejected { background: rgba(200, 90, 90, 0.22); }
+.knowledge-admin__badge--pending { background: rgba(127, 169, 216, 0.18); }
+
+.knowledge-admin__actions { display: flex; gap: 0.8rem; }
+.knowledge-admin__lists { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+.knowledge-admin__lists article { min-width: 0; }
+.knowledge-admin__lists a { display: block; margin: 0.7rem 0; color: var(--ice-blue); overflow-wrap: anywhere; }
+.knowledge-admin__lists p { margin: 0.7rem 0; color: var(--ice-grey); overflow-wrap: anywhere; }
+
+@media (max-width: 900px) {
+    .knowledge-admin { padding: 2rem 1.2rem; }
+    .knowledge-admin__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .knowledge-admin__source-form { grid-template-columns: 1fr; }
+    .knowledge-admin__lists { grid-template-columns: 1fr; }
+}

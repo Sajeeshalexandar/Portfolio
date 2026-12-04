@@ -152,6 +152,25 @@ export function getLocalPortfolioAssistantReply(question, previousMessages = [])
     return `Sajeesh lists UI and UX design, frontend development, and backend development as services. The portfolio describes his work as creating user-centered interfaces, responsive web experiences, and server-side solutions with APIs and databases.`;
   }
 
+  if (/social|github|linkedin|instagram|twitter|x profile|public profile/.test(normalized)) {
+    const { contact, publicProfiles } = portfolioKnowledge;
+    return `Sajeesh’s social and professional links are GitHub (${contact.github}), LinkedIn (${contact.linkedIn}), Instagram (${contact.instagram}), and X (${contact.twitter}). His public GitHub bio describes him as a Computer Science Engineer and Full-Stack Developer who uses Python, Django, React, and JavaScript. His X bio says “${publicProfiles.twitterBio}” and places him in ${publicProfiles.twitterLocation}.`;
+  }
+
+  if (/iot|lpg|gas leak|cylinder|real.?time monitoring/.test(normalized)) {
+    const iotProject = portfolioKnowledge.experience[0];
+    return `${iotProject.title} was a ${iotProject.duration} project with a team of ${iotProject.teamSize}, where Sajeesh worked as a ${iotProject.role}. It used ${formatList(iotProject.technologies)} and included ${formatList(iotProject.features)}.`;
+  }
+
+  if (/training|logiprompt|srishti|java development|python development|web development training/.test(normalized)) {
+    return `Sajeesh lists these training experiences: Web Development Training at Srishti Innovative Technopark in July 2025 covering HTML5, CSS3, JavaScript, and Bootstrap; Python Development Training at Logiprompt in January 2025 covering Python, IDLE, and VS Code; and Java Development Training at Srishti Innovative in August 2024 covering Java, JDK, and Eclipse IDE.`;
+  }
+
+  if (/higher secondary|school|chemboor|85%/.test(normalized)) {
+    const { higherSecondary } = portfolioKnowledge.education;
+    return `Sajeesh completed Higher Secondary Education at ${higherSecondary.institution} in ${higherSecondary.period}. The listed State Board result is ${higherSecondary.percentage}.`;
+  }
+
   if (/education|degree|college|cgpa|academic|study|studies|certification|certificate|recognition|award|resume|\bcv\b/.test(normalized)) {
     const { education, credentials, recognition } = portfolioKnowledge;
     const educationAnswer = `Sajeesh is pursuing a ${education.degree} at ${education.institution} (${education.period}) with a listed CGPA of ${education.cgpa}.`;
@@ -191,33 +210,3 @@ export function getLocalPortfolioAssistantReply(question, previousMessages = [])
   return 'I’m Zee, Sajeesh’s portfolio assistant, so I can answer questions about his portfolio, projects, skills, services, education, and contact options. What would you like to explore?';
 }
 
-export async function getPortfolioAssistantReply(messages, { signal } = {}) {
-  const response = await fetch('/api/assistant', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-    },
-    body: JSON.stringify({ messages }),
-    signal,
-  });
-
-  let payload;
-  try {
-    payload = await response.json();
-  } catch {
-    throw new Error('The assistant returned an invalid response. Please try again.');
-  }
-
-  if (!response.ok) {
-    const error = new Error(payload?.error || 'The assistant could not respond right now.');
-    error.status = response.status;
-    throw error;
-  }
-
-  if (typeof payload?.answer !== 'string' || !payload.answer.trim()) {
-    throw new Error('The assistant returned an empty response. Please try again.');
-  }
-
-  return payload.answer.trim();
-}

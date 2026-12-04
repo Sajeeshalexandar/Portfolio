@@ -14,6 +14,7 @@ import WhatsAppWidget from './components/WhatsAppWidget';
 import AssistantLauncher from './components/PortfolioAssistant/AssistantLauncher';
 import { useDeviceCapabilities } from './hooks/useDeviceCapabilities';
 import { useSmoothScroll } from './hooks/useSmoothScroll';
+import KnowledgeAdmin from './components/KnowledgeAdmin';
 
 const SceneBackground = lazy(() => import('./components/three/SceneBackground'));
 
@@ -21,6 +22,10 @@ export default function App() {
   const { isTouch, isMobile, prefersReducedMotion, hasWebGL } = useDeviceCapabilities();
 
   useSmoothScroll(prefersReducedMotion);
+
+  if (window.location.pathname === '/knowledge-admin') {
+    return <KnowledgeAdmin />;
+  }
 
   const show3DBg = hasWebGL && !prefersReducedMotion;
   const disableCursor = isTouch || isMobile || prefersReducedMotion;

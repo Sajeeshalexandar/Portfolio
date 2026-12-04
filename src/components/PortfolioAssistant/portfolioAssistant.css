@@ -440,6 +440,38 @@
     line-height: 1.45;
 }
 
+.zee-chat__initialize {
+    min-height: 3.2rem;
+    margin: 0 0 0.8rem;
+    border: 1px solid rgba(127, 169, 216, 0.36);
+    border-radius: 1rem;
+    color: var(--snow-white);
+    background: rgba(127, 169, 216, 0.16);
+    cursor: pointer;
+}
+
+.zee-chat__initialize:hover,
+.zee-chat__initialize:focus-visible {
+    border-color: rgba(127, 169, 216, 0.78);
+    background: rgba(127, 169, 216, 0.24);
+    outline: none;
+}
+
+.zee-chat__loading-status,
+.zee-chat__error {
+    margin: 0 0 0.8rem;
+    font-size: 0.95rem;
+    line-height: 1.45;
+}
+
+.zee-chat__loading-status {
+    color: var(--ice-blue);
+}
+
+.zee-chat__error {
+    color: #ffd0c7;
+}
+
 .zee-chat__cancel-inquiry {
     min-height: 2.8rem;
     margin: 0 0 0.8rem;
